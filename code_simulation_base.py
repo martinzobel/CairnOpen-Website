@@ -4,7 +4,7 @@ import pandas as pd
 import requests
 from urllib.parse import quote
 
-STUDY_JSON  = "C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/Cairn/First_Model.json"          # l'étude du Viewer
+STUDY_JSON  = "./First_Model.json"          # l'étude du Viewer
 RESULTS_DIR = "results_first_model"       # dossier de sortie
 
 
@@ -120,7 +120,7 @@ def get_annual_tilted_irradiance_average(
 
 
 # Code pour actualiser les valeurs donnés par l'utilisateur
-def donnees_utilisateur(c_postal, chauffage_elec: bool, conso_elec_an: float, surf_max:float, budget:float, vol_chauffe_eau: float = 200, inclinaison: float = 30, direction: float = 0):
+def donnees_utilisateur(adresse, chauffage_elec: bool, conso_elec_an: float, surf_max:float, budget:float, vol_chauffe_eau: float = 200, inclinaison: float = 30, direction: float = 0):
     bus_budget = problem.get_component("Bus_budget")
     bus_budget.set_setting_value("MaxConstraintBusValue", budget)
 
@@ -140,17 +140,17 @@ def donnees_utilisateur(c_postal, chauffage_elec: bool, conso_elec_an: float, su
 
     chauffe_eau = problem.get_component("Chauffe-eau")
     chauffe_eau.set_setting_value("MaxEsto",0.0000465*vol_chauffe_eau) #Conversion de la taille en litre en équivalent batterie (pour deltaT = 40 degrès)
-    (lat,lon) = adresse_vers_coordonnees(c_postal)
-    get_annual_tilted_irradiance_average(lat, lon, inclinaison, direction).to_csv("C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/code/ensoleillement.csv",sep = ";",index = False,header=False)
+    (lat,lon) = adresse_vers_coordonnees(adresse)
+    get_annual_tilted_irradiance_average(lat, lon, inclinaison, direction).to_csv("./ensoleillement.csv",sep = ";",index = False,header=False)
 
 
 # les profils temporels (timeseries)
 def charger_profils_fichier(problem, fichier_csv): #profils déjà regroupés dans un fichier CSV de timeseries
     problem.add_timeseries(fichier_csv)
 
-charger_profils_fichier(problem, "C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/code/conso_unitaire.csv")   # dossier à changer avec des "vraies" données
-charger_profils_fichier(problem, "C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/code/ensoleillement.csv") #idem
-charger_profils_fichier(problem,"C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/code/conso_eau_chaude.csv")
+charger_profils_fichier(problem, "./conso_unitaire.csv")   # dossier à changer avec des "vraies" données
+charger_profils_fichier(problem, "./ensoleillement.csv") #idem
+charger_profils_fichier(problem,"./conso_eau_chaude.csv")
 
 # régler l'horizon de simulation (composant "Cairn" = SimulationControl)
 simu = problem.get_simulation_control()
@@ -208,7 +208,7 @@ df = pd.DataFrame({
     "charge_batt": charge,
     "decharge_batt": decharge,
 })
-df.to_csv(os.path.join(RESULTS_DIR, "C:/Users/marti/OneDrive/Desktop/UE14/Mini_Projet/Cairn/results_first_model/bilan_horaire.csv"),
+df.to_csv(os.path.join(RESULTS_DIR, "./results_first_model/bilan_horaire.csv"),
           sep=";", decimal=".", index=False)
 print(df.head(24))
 print("Résultats exportés dans :", RESULTS_DIR)
